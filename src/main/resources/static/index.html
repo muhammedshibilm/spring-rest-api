@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quote REST API Hub - Spring Boot & Docker Playground</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <header>
+        <div class="logo-container">
+            <span class="logo-icon"><i class="fa-solid fa-arrows-spin"></i></span>
+            <div>
+                <h1>Quote REST API Hub</h1>
+                <p>A fast, containerized Spring Boot microservice for serving random and curated quotes</p>
+                <div class="badge">
+                    <i class="fa-solid fa-shield-halved"></i> v0.0.1-SNAPSHOT &bull; Java 21 &bull; Spring Boot
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        
+        <!-- Left Column: Controls & Forms -->
+        <section class="left-col" style="display: flex; flex-direction: column; gap: 2rem;">
+            
+            <!-- Endpoint Selector Card -->
+            <div class="card">
+                <h2 class="card-title">
+                    <i class="fa-solid fa-network-wired"></i> API Endpoints
+                </h2>
+                <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.5rem;">
+                    Select an endpoint to test it in the terminal or view integration code.
+                </p>
+                
+                <div class="endpoint-selector">
+                    <button class="endpoint-btn active" id="ep-get-random" onclick="selectEndpoint('GET', '/api/quotes/random')">
+                        <span class="endpoint-method method-get">GET</span>
+                        <span class="endpoint-path">/api/quotes/random</span>
+                        <span class="endpoint-desc">Random quote</span>
+                    </button>
+                    
+                    <button class="endpoint-btn" id="ep-get-all" onclick="selectEndpoint('GET', '/api/quotes')">
+                        <span class="endpoint-method method-get">GET</span>
+                        <span class="endpoint-path">/api/quotes</span>
+                        <span class="endpoint-desc">All quotes</span>
+                    </button>
+                    
+                    <button class="endpoint-btn" id="ep-get-category" onclick="selectEndpoint('GET', '/api/quotes?category=technology')">
+                        <span class="endpoint-method method-get">GET</span>
+                        <span class="endpoint-path">/api/quotes?category=technology</span>
+                        <span class="endpoint-desc">Filter by category</span>
+                    </button>
+
+                    <button class="endpoint-btn" id="ep-get-id" onclick="selectEndpoint('GET', '/api/quotes/1')">
+                        <span class="endpoint-method method-get">GET</span>
+                        <span class="endpoint-path">/api/quotes/1</span>
+                        <span class="endpoint-desc">Quote by ID</span>
+                    </button>
+                    
+                    <button class="endpoint-btn" id="ep-post-quote" onclick="selectEndpoint('POST', '/api/quotes')">
+                        <span class="endpoint-method method-post">POST</span>
+                        <span class="endpoint-path">/api/quotes</span>
+                        <span class="endpoint-desc">Add custom quote</span>
+                    </button>
+                </div>
+                
+                <button class="btn-primary" onclick="sendApiRequest()">
+                    <i class="fa-solid fa-paper-plane"></i> Send HTTP Request
+                </button>
+            </div>
+            
+            <!-- Create Quote Form Card (Only visible/highlighted when POST is selected) -->
+            <div class="card" id="post-form-card" style="opacity: 0.7; transition: var(--transition-smooth);">
+                <h2 class="card-title">
+                    <i class="fa-solid fa-plus"></i> Submit a New Quote
+                </h2>
+                <form id="quote-form" onsubmit="handleFormSubmit(event)">
+                    <div class="form-group">
+                        <label for="quote-text">Quote Text</label>
+                        <textarea id="quote-text" class="form-control" rows="3" placeholder="Enter the inspiring quote..." required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="quote-author">Author</label>
+                        <input type="text" id="quote-author" class="form-control" placeholder="E.g. Grace Hopper" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="quote-category">Category</label>
+                        <select id="quote-category" class="form-control" required>
+                            <option value="technology">Technology</option>
+                            <option value="inspirational">Inspirational</option>
+                            <option value="humor">Humor</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn-primary">
+                        <i class="fa-solid fa-circle-plus"></i> Add to Database
+                    </button>
+                </form>
+            </div>
+        </section>
+        
+        <!-- Right Column: Terminal & Code Generator -->
+        <section class="right-col" style="display: flex; flex-direction: column; gap: 2rem;">
+            
+            <!-- Live API Terminal Card -->
+            <div class="card" style="padding-bottom: 1.5rem;">
+                <h2 class="card-title">
+                    <i class="fa-solid fa-terminal"></i> Response Terminal
+                </h2>
+                
+                <div class="terminal-window">
+                    <div class="terminal-header">
+                        <div class="terminal-dots">
+                            <span class="dot dot-red"></span>
+                            <span class="dot dot-yellow"></span>
+                            <span class="dot dot-green"></span>
+                        </div>
+                        <div class="terminal-title">api-response.json</div>
+                        <div><i class="fa-regular fa-copy" style="cursor: pointer; color: var(--text-secondary);" onclick="copyTerminalResponse()"></i></div>
+                    </div>
+                    <div class="terminal-body">
+                        <div class="terminal-meta">
+                            <span id="terminal-method-path">GET /api/quotes/random</span>
+                            <span id="terminal-status">Status: --</span>
+                        </div>
+                        <pre><code id="terminal-output">// Click "Send HTTP Request" above to view live data.</code></pre>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Code Integration Tab Box -->
+            <div class="card">
+                <h2 class="card-title">
+                    <i class="fa-solid fa-code"></i> Integration Snippets
+                </h2>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">
+                    Integrate this REST API into your frontends or backends using the code below.
+                </p>
+                
+                <div class="tabs-container">
+                    <div class="tabs-header">
+                        <button class="tab-btn active" onclick="switchTab('curl')">cURL</button>
+                        <button class="tab-btn" onclick="switchTab('js')">Fetch API</button>
+                        <button class="tab-btn" onclick="switchTab('python')">Python</button>
+                        <button class="tab-btn" onclick="switchTab('java')">Java</button>
+                    </div>
+                    <div class="tabs-body">
+                        <button class="copy-btn" onclick="copySnippet()">
+                            <i class="fa-regular fa-copy"></i> <span id="copy-text">Copy</span>
+                        </button>
+                        <pre><code id="snippet-code" style="color: #60a5fa;"># Select a tab to load snippet</code></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Full-Width Bottom Section: Docker & Github Packages Guide -->
+        <section class="instructions-card card">
+            <h2 class="card-title">
+                <i class="fa-brands fa-docker"></i> Containerization & GitHub Packages Registry (GHCR)
+            </h2>
+            <p style="color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 1.5rem;">
+                This project is fully ready to be published as a package to your GitHub Packages profile. Follow this production guide to containerize the Spring Boot application and publish it using GitHub Actions or your local CLI.
+            </p>
+            
+            <div class="steps-list">
+                <div class="step-item">
+                    <span class="step-num">1</span>
+                    <h3>Build Application Jar</h3>
+                    <p>Build the clean executable JAR using the Maven wrapper:</p>
+                    <div class="step-code">./mvnw clean package -DskipTests</div>
+                </div>
+                
+                <div class="step-item">
+                    <span class="step-num">2</span>
+                    <h3>Local Docker Build</h3>
+                    <p>Build and tag the container locally (replace <code>USERNAME</code> with your GitHub user):</p>
+                    <div class="step-code">docker build -t ghcr.io/USERNAME/quote-api:latest .</div>
+                </div>
+                
+                <div class="step-item">
+                    <span class="step-num">3</span>
+                    <h3>Authenticate to GHCR</h3>
+                    <p>Login to GitHub Container Registry using a Personal Access Token (PAT):</p>
+                    <div class="step-code">echo $PAT | docker login ghcr.io -u USERNAME --password-stdin</div>
+                </div>
+
+                <div class="step-item">
+                    <span class="step-num">4</span>
+                    <h3>Publish Package</h3>
+                    <p>Push the docker image container to GitHub Packages:</p>
+                    <div class="step-code">docker push ghcr.io/USERNAME/quote-api:latest</div>
+                </div>
+            </div>
+
+            <div style="margin-top: 2rem; border-top: 1px solid var(--border-color); padding-top: 1.5rem;">
+                <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem; color: #a5b4fc;">
+                    <i class="fa-solid fa-bolt"></i> Automate via GitHub Actions
+                </h3>
+                <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem;">
+                    You can create a workflow at <code>.github/workflows/publish.yml</code> in your repository. It will automatically build and publish your package to GitHub Packages every time you push code:
+                </p>
+                <div class="step-code" style="white-space: pre; line-height: 1.4; padding: 1.25rem;">name: Publish Docker Image to GitHub Packages
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Build with Maven
+        run: ./mvnw clean package -DskipTests
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract metadata for Docker
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}
+
+      - name: Build and Push Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          tags: ghcr.io/${{ github.repository }}:latest
+          labels: ${{ steps.meta.outputs.labels }}</div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>Built for learning &bull; Spring Boot REST API &bull; View on <a href="https://github.com/muhammedshibilm" target="_blank"><i class="fa-brands fa-github"></i> muhammedshibilm</a></p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
